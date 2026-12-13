@@ -1,7 +1,14 @@
 //! Page ops.
 
+use std::{io::Cursor, slice};
+
+use kurbo::{Affine, BezPath};
+
 use super::Run;
-use crate::{Background, Created, Error, Hash, Page, PageId, Rect, Ref, Result, Size};
+use crate::{
+    Background, Content, Created, Error, Hash, Layer, Page, PageId, Path, Projection, Rect, Ref,
+    Result, Size, Transform, project::ids,
+};
 
 impl Run<'_, '_> {
     #[allow(clippy::too_many_arguments)]
@@ -137,6 +144,156 @@ impl Run<'_, '_> {
         })
     }
 
+    /// The page below joins this one under it, keeping this page's place
+    /// and id, so what showed it shows the merged page. Its layers keep
+    /// their ids and pixels, moved down whole; only the backgrounds are
+    /// joined, into the one background a page holds. The edit's snapshot
+    /// is the way back, as for every edit.
+    pub(super) fn merge_page_down(&mut self, op: usize, page: &Ref) -> Result<()> {
+        let id = self.page(page)?;
+        let order = &self.project.order;
+        let at = order.index_of(&id).expect("every page is in the order");
+        let Some(below) = order.get(at + 1).copied() else {
+            return Err(Error::invalid(op, "there is no page below to merge with"));
+        };
+        let above = self.project.pages[&id].clone();
+        let under = self.project.pages[&below].clone();
+        let size = Size {
+            width: above.size.width.max(under.size.width),
+            height: above
+                .size
+                .height
+                .checked_add(under.size.height)
+                .ok_or_else(|| Error::invalid(op, "the merged page would be too tall"))?,
+        };
+        let background = self.merged_background(op, &above, &under, size)?;
+        let mut layers = std::mem::take(
+            &mut self
+                .project
+                .pages
+                .get_mut(&below)
+                .expect("the page below was just found")
+                .layers,
+        );
+        for layer in &mut layers {
+            shift(op, layer, above.size.height)?;
+            for layer in ids(slice::from_ref(layer)) {
+                self.project.index.insert(layer, id);
+            }
+        }
+        self.project.pages.remove(&below);
+        self.project.order.retain(|page| *page != below);
+        let page = self
+            .project
+            .pages
+            .get_mut(&id)
+            .expect("the page was just found");
+        page.size = size;
+        page.background = background;
+        if page.name.is_none() {
+            page.name = under.name;
+        }
+        page.layers.extend(layers);
+        Ok(())
+    }
+
+    /// The two backgrounds as one of the merged page's size. Two regions of
+    /// one strip, the lower right under the upper, stay that file showing
+    /// both, so merging pages a strip was cut into loses nothing and a
+    /// further merge down joins the next region the same way. Any other
+    /// pair is drawn into a new file, each at its page's place, left-aligned
+    /// and unresized, over transparency where the narrower page leaves the
+    /// merged width empty. A background only one page shows stays hidden
+    /// out of the join; one neither shows is joined and stays hidden.
+    fn merged_background(
+        &self,
+        op: usize,
+        above: &Page,
+        under: &Page,
+        size: Size,
+    ) -> Result<Option<Background>> {
+        let (Some(top), Some(bottom)) = (above.background, under.background) else {
+            if above.background.is_none() && under.background.is_none() {
+                return Ok(None);
+            }
+            return self.joined_background(op, above, under, size).map(Some);
+        };
+        if let (Some(upper), Some(lower)) = (top.region, bottom.region)
+            && top.file == bottom.file
+            && top.visible == bottom.visible
+            && above.size.width == under.size.width
+            && upper.x == lower.x
+            && upper.width == lower.width
+            && i64::from(upper.y) + i64::from(upper.height) == i64::from(lower.y)
+        {
+            return Ok(Some(Background {
+                file: top.file,
+                visible: top.visible,
+                region: Some(Rect {
+                    height: upper.height + lower.height,
+                    ..upper
+                }),
+            }));
+        }
+        self.joined_background(op, above, under, size).map(Some)
+    }
+
+    /// `merged_background`'s new file: the backgrounds drawn into one PNG,
+    /// stored by its hash as an imported file is.
+    fn joined_background(
+        &self,
+        op: usize,
+        above: &Page,
+        under: &Page,
+        size: Size,
+    ) -> Result<Background> {
+        // The renderer's largest surface, so a join it could never draw
+        // fails here instead of allocating past it.
+        if u64::from(size.width) * u64::from(size.height) > 1 << 28 {
+            return Err(Error::invalid(
+                op,
+                format!(
+                    "the merged page would be {}×{}, too large to join its backgrounds",
+                    size.width, size.height
+                ),
+            ));
+        }
+        let visible = [above, under]
+            .iter()
+            .any(|page| page.background.is_some_and(|background| background.visible));
+        let mut joined = image::RgbaImage::new(size.width, size.height);
+        for (page, top) in [(above, 0), (under, above.size.height)] {
+            let Some(background) = page.background else {
+                continue;
+            };
+            if visible && !background.visible {
+                continue;
+            }
+            let bytes = self.tx.blob(&background.file)?;
+            let image = image::load_from_memory(&bytes).map_err(|error| {
+                Error::invalid(
+                    op,
+                    format!("file {} isn't an image: {error}", background.file),
+                )
+            })?;
+            image::imageops::overlay(
+                &mut joined,
+                &background.crop(&image).into_rgba8(),
+                0,
+                i64::from(top),
+            );
+        }
+        let mut png = Vec::new();
+        image::DynamicImage::ImageRgba8(joined)
+            .write_to(&mut Cursor::new(&mut png), image::ImageFormat::Png)
+            .map_err(|error| Error::invalid(op, error.to_string()))?;
+        Ok(Background {
+            file: self.tx.put_blob(&png)?,
+            visible,
+            region: None,
+        })
+    }
+
     /// Its layers and their pixels go with it.
     pub(super) fn remove_page(&mut self, page: &Ref) -> Result<()> {
         let id = self.page(page)?;
@@ -148,4 +305,48 @@ impl Run<'_, '_> {
         self.project.order.retain(|page| *page != id);
         Ok(())
     }
+}
+
+/// `layer` and everything inside it, moved down `by` whole pixels: each
+/// kind's own geometry, a block's source and translation and its mask's and
+/// clean-up's offsets alike, where a free transform moves only what it
+/// draws. Pixels never resample, so a picture's offset just grows.
+fn shift(op: usize, layer: &mut Layer, by: u32) -> Result<()> {
+    let down = Affine::translate((0.0, f64::from(by)));
+    let offset = |at: &mut i32| {
+        *at = i32::try_from(i64::from(*at) + i64::from(by))
+            .map_err(|_| Error::invalid(op, "a layer would move out of range"))?;
+        Ok::<(), Error>(())
+    };
+    let path = |path: &mut Path| {
+        let mut moved = BezPath::from(&*path);
+        moved.apply_affine(down);
+        *path = Path::try_from(moved.to_svg()).expect("kurbo writes path data it reads");
+    };
+    match &mut layer.content {
+        Content::Group(_) => {}
+        Content::Image(image) => {
+            image.transform = Transform::from(down * Affine::from(image.transform));
+        }
+        Content::Raster(raster) => offset(&mut raster.offset.y)?,
+        Content::Mask(mask) => offset(&mut mask.offset.y)?,
+        Content::Shape(shape) => path(&mut shape.path),
+        Content::Panel(panel) => path(&mut panel.outline),
+        Content::Balloon(balloon) => path(&mut balloon.outline),
+        Content::Text(text) => {
+            text.transform = Projection::from(down) * text.transform;
+        }
+        Content::Block(block) => {
+            block.source.transform = Projection::from(down) * block.source.transform;
+            if let Some(translation) = &mut block.translation {
+                translation.transform = Projection::from(down) * translation.transform;
+            }
+            offset(&mut block.mask.content.offset.y)?;
+            offset(&mut block.cleanup.content.offset.y)?;
+        }
+    }
+    for child in &mut layer.children {
+        shift(op, child, by)?;
+    }
+    Ok(())
 }

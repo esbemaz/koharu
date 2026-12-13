@@ -13,12 +13,13 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { observeElementRect, useVirtualizer } from '@tanstack/react-virtual'
 import { FilePlus2, FolderOpen, LoaderCircle, MoreHorizontal, Settings } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 import { useTranslation } from 'react-i18next'
 import { useDebounce } from 'use-debounce'
 
 import { HardwareStatus } from '@/components/editor/HardwareStatus'
 import { send, thumbnailKey, useImportPages, usePage, useProject } from '@/lib/queries'
-import { deletePages, movePage } from '@/lib/scene'
+import { deletePages, mergePageDown, movePage } from '@/lib/scene'
 import { pipelineStages, useKoharuStore } from '@/lib/store'
 import { commands, type ImportSource, type PageSummary, type Stage } from '@koharu/ipc/protocol'
 import {
@@ -61,7 +62,10 @@ export function PageRail() {
   const selectPages = useKoharuStore((state) => state.selectPages)
   const selectLayers = useKoharuStore((state) => state.selectLayers)
   const setSettingsOpen = useKoharuStore((state) => state.setSettingsOpen)
+  const settingsOpen = useKoharuStore((state) => state.settingsOpen)
+  const typing = useKoharuStore((state) => state.typing)
   const { importPages, importing } = useImportPages()
+  const rail = useRef<HTMLElement>(null)
   const anchor = useRef<number | null>(null)
   // A page being dragged, and the place of the page it's over.
   const [dragged, setDragged] = useState<{ page: string; target: number | null } | null>(null)
@@ -117,6 +121,73 @@ export function PageRail() {
     },
   })
 
+  // The merged page shows first, so a merge of the page under the shown
+  // one doesn't leave the canvas to settle on the first page, and the
+  // result is there to check. One undo step takes it back.
+  const merging = useMutation({
+    mutationFn: async ({ page }: { page: string; index: number }) => {
+      if (active !== page) {
+        await commands.show(page, null)
+        selectLayers([])
+      }
+      await mergePageDown(page)
+    },
+    onSuccess: (_, { page, index }) => {
+      selectPages([page])
+      anchor.current = index
+    },
+  })
+
+  /** The next or previous page, as clicking it would show it; at either
+   * end, nothing. */
+  const turn = (by: number) => {
+    const at = pages.findIndex((page) => page.id === active)
+    const next = at === -1 ? (by > 0 ? 0 : pages.length - 1) : at + by
+    if (next >= 0 && next < pages.length && next !== at) select(next, false, false)
+  }
+  const turning = useRef(turn)
+  turning.current = turn
+  // PageDown and PageUp turn the page in the editor, as they do in the
+  // reader; a field, a menu, Settings, or typing on the canvas keeps them.
+  const turnKeys = {
+    preventDefault: true,
+    enabled: typing === null && !settingsOpen,
+    ignoreEventWhen: ({ target }: KeyboardEvent) =>
+      target instanceof Element &&
+      (target.closest('[role="menu"],[role="dialog"]') !== null ||
+        target.getAttribute('aria-expanded') === 'true'),
+  }
+  useHotkeys('pagedown', () => turn(1), turnKeys)
+  useHotkeys('pageup', () => turn(-1), turnKeys)
+
+  // Ctrl or Command and the wheel over the page list turns the page, one
+  // page for each wheel gesture, as the reader's wheel does; over the
+  // canvas the same gesture still zooms.
+  const wheeling = useRef(0)
+  useEffect(() => {
+    const element = rail.current
+    if (!element) return
+    const wheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return
+      event.preventDefault()
+      const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY
+      const now = performance.now()
+      if (now - wheeling.current < 250 || Math.abs(delta) < 4) return
+      wheeling.current = now
+      turning.current(delta > 0 ? 1 : -1)
+    }
+    element.addEventListener('wheel', wheel, { passive: false })
+    return () => element.removeEventListener('wheel', wheel)
+  }, [])
+
+  // The shown page stays in the list's view, whichever way it was reached.
+  const activeIndex = pages.findIndex((page) => page.id === active)
+  useEffect(() => {
+    if (activeIndex >= 0) pageVirtualizer.scrollToIndex(activeIndex, { align: 'auto' })
+    // The virtualizer is the list's own; only the shown page moving scrolls it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeIndex])
+
   /** A page dropped on another takes its place; `move_page` counts its index after the page is
    * taken out, which is that place either way. */
   const drop = (target: number | null) => {
@@ -129,7 +200,7 @@ export function PageRail() {
 
   return (
     <>
-      <aside className='flex h-full min-h-0 flex-col bg-[var(--surface-sidebar)]'>
+      <aside ref={rail} className='flex h-full min-h-0 flex-col bg-[var(--surface-sidebar)]'>
         <header className='flex h-10 shrink-0 items-center px-2.5'>
           <div className='flex min-w-0 items-center gap-2'>
             <h2 className='text-[11px] font-semibold'>{t('navigator.pages')}</h2>
@@ -209,6 +280,8 @@ export function PageRail() {
                         target={dragged !== null && dragged.target === index}
                         onSelect={(additive, range) => select(index, additive, range)}
                         onRun={(stage) => send(commands.runPipeline, { pages: [page.id] }, [stage])}
+                        canMerge={index < pages.length - 1 && !merging.isPending}
+                        onMerge={() => merging.mutate({ page: page.id, index })}
                         onDelete={() => {
                           setPageToDelete({ page: page.id, number: index + 1 })
                           setConfirmingDelete(true)
@@ -325,6 +398,8 @@ function PageItem({
   target,
   onSelect,
   onRun,
+  canMerge,
+  onMerge,
   onDelete,
 }: {
   page: PageSummary
@@ -338,6 +413,9 @@ function PageItem({
   target: boolean
   onSelect: (additive: boolean, range: boolean) => void
   onRun: (stage: Stage) => void
+  /** Whether a page sits below this one to merge with. */
+  canMerge: boolean
+  onMerge: () => void
   onDelete: () => void
 }) {
   const { t } = useTranslation()
@@ -414,6 +492,8 @@ function PageItem({
                     Item={DropdownMenuItem}
                     Separator={DropdownMenuSeparator}
                     onRun={onRun}
+                    canMerge={canMerge}
+                    onMerge={onMerge}
                     onDelete={onDelete}
                   />
                 </DropdownMenuContent>
@@ -432,6 +512,8 @@ function PageItem({
           Item={ContextMenuItem}
           Separator={ContextMenuSeparator}
           onRun={onRun}
+          canMerge={canMerge}
+          onMerge={onMerge}
           onDelete={onDelete}
         />
       </ContextMenuContent>
@@ -484,16 +566,21 @@ const pageMenuItem =
   'min-h-7 gap-1 px-1.5 py-0.5 text-[11px] [&_svg:not([class*="size-"])]:size-3.5'
 
 /** A page's actions, as the items of the menu `Item` and `Separator` belong to: each pipeline
- * stage on the page alone, in the pipeline's order, then deleting it. */
+ * stage on the page alone, in the pipeline's order, then merging it with the page below and
+ * deleting it. The last page's merge is there but disabled, as it has no page below. */
 function PageActions({
   Item,
   Separator,
   onRun,
+  canMerge,
+  onMerge,
   onDelete,
 }: {
   Item: typeof DropdownMenuItem | typeof ContextMenuItem
   Separator: typeof DropdownMenuSeparator | typeof ContextMenuSeparator
   onRun: (stage: Stage) => void
+  canMerge: boolean
+  onMerge: () => void
   onDelete: () => void
 }) {
   const { t } = useTranslation()
@@ -505,6 +592,9 @@ function PageActions({
         </Item>
       ))}
       <Separator />
+      <Item className={pageMenuItem} disabled={!canMerge} onClick={onMerge}>
+        {t('navigator.mergeDown')}
+      </Item>
       <Item variant='destructive' className={pageMenuItem} onClick={onDelete}>
         {t('navigator.delete')}
       </Item>

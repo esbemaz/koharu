@@ -882,3 +882,191 @@ fn every_change_reaches_a_subscriber() {
     session.redo().expect("redo").expect("a step");
     assert!(changes.try_recv().is_ok());
 }
+
+/// A solid page image, and the page made from it at the end.
+fn image_page(session: &mut Session, width: u32, height: u32, color: [u8; 4]) -> PageId {
+    let mut png = Vec::new();
+    image::RgbaImage::from_pixel(width, height, image::Rgba(color))
+        .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+        .expect("a PNG");
+    let hash = koharu_scene::Hash::of(&png).to_string();
+    let index = session.project().pages().count();
+    apply(
+        session,
+        vec![
+            json!({"op": "add_file", "bytes": png}),
+            json!({"op": "add_page", "index": index, "background": hash}),
+        ],
+    )
+    .expect("a page")
+    .pages
+    .added[0]
+}
+
+fn merge_down(session: &mut Session, page: PageId) -> koharu_scene::Result<koharu_scene::Change> {
+    session.apply(edit(vec![Op::MergePageDown { page: page.into() }]))
+}
+
+#[test]
+fn merging_down_joins_backgrounds_shifts_layers_and_undoes() {
+    let (_dir, path) = path();
+    let mut session = Session::create(&path, koharu_scene::Meta::default()).expect("a project");
+    let first = image_page(&mut session, 20, 10, [255, 0, 0, 255]);
+    let second = image_page(&mut session, 16, 12, [0, 255, 0, 255]);
+    let third = image_page(&mut session, 20, 8, [0, 0, 255, 255]);
+    add(
+        &mut session,
+        first,
+        None,
+        json!({"kind": "text", "name": "above", "content": "Hi"}),
+    );
+    let block = add(
+        &mut session,
+        second,
+        None,
+        json!({"kind": "block", "name": "block",
+            "source": {"content": "やあ", "transform": [[1.0, 0.0, 2.0], [0.0, 1.0, 3.0]]},
+            "translation": {"content": "Hi", "transform": [[1.0, 0.0, 2.0], [0.0, 1.0, 4.0]]}}),
+    );
+    update(
+        &mut session,
+        block,
+        json!({"mask": {"offset": {"x": 1, "y": 2}}, "cleanup": {"offset": {"x": 1, "y": 5}}}),
+    )
+    .expect("the parts move");
+    let raster = add(
+        &mut session,
+        second,
+        None,
+        json!({"kind": "raster", "name": "paint", "offset": {"x": 3, "y": 4}}),
+    );
+    let group = add(
+        &mut session,
+        second,
+        None,
+        json!({"kind": "group", "name": "group"}),
+    );
+    let shape = add(
+        &mut session,
+        second,
+        Some(group),
+        json!({"kind": "shape", "name": "shape", "path": "M1 2 L5 2 L5 6 Z"}),
+    );
+
+    // The last page has nothing below it, and the failed merge writes nothing.
+    let before = session.project();
+    assert!(merge_down(&mut session, third).is_err());
+    assert_eq!(session.project(), before);
+
+    let change = merge_down(&mut session, first).expect("a merge");
+    assert_eq!(change.pages.removed, vec![second]);
+    assert!(change.pages.changed.contains(&first), "{change:?}");
+    let project = session.project();
+    let pages: Vec<PageId> = project.pages().map(|page| page.id).collect();
+    assert_eq!(pages, [first, third]);
+    let merged = project.page(first).expect("the merged page");
+    // The wider width, the heights added, neither page resized.
+    assert_eq!((merged.size.width, merged.size.height), (20, 22));
+    assert_eq!(names(&session, first), ["above", "block", "paint", "group"]);
+    let background = merged.background.expect("a background");
+    assert!(background.visible && background.region.is_none());
+    let joined = image::load_from_memory(&session.file(&background.file).expect("the file"))
+        .expect("an image")
+        .into_rgba8();
+    assert_eq!(joined.dimensions(), (20, 22));
+    assert_eq!(joined.get_pixel(0, 0).0, [255, 0, 0, 255]);
+    assert_eq!(joined.get_pixel(0, 10).0, [0, 255, 0, 255]);
+    // Beside the narrower page, the merged width is transparent.
+    assert_eq!(joined.get_pixel(19, 10).0, [0, 0, 0, 0]);
+
+    // Everything the lower page held moved down by the upper page's height.
+    let value = |id| serde_json::to_value(layer(&session, id)).expect("JSON");
+    assert_eq!(
+        value(block)["source"]["transform"],
+        json!([[1.0, 0.0, 2.0], [0.0, 1.0, 13.0]])
+    );
+    assert_eq!(
+        value(block)["translation"]["transform"],
+        json!([[1.0, 0.0, 2.0], [0.0, 1.0, 14.0]])
+    );
+    assert_eq!(value(block)["mask"]["offset"], json!({"x": 1, "y": 12}));
+    assert_eq!(value(block)["cleanup"]["offset"], json!({"x": 1, "y": 15}));
+    assert_eq!(value(raster)["offset"], json!({"x": 3, "y": 14}));
+    assert_eq!(path_origin(&value(shape), "path"), (1.0, 12.0));
+    // The moved layers are the merged page's now.
+    assert_eq!(project.parent(block).expect("a parent").0.id, first);
+
+    // A merged page merges down again.
+    merge_down(&mut session, first).expect("another merge");
+    let project = session.project();
+    assert_eq!(project.pages().count(), 1);
+    let merged = project.page(first).expect("the merged page");
+    assert_eq!((merged.size.width, merged.size.height), (20, 30));
+    let background = merged.background.expect("a background");
+    let joined = image::load_from_memory(&session.file(&background.file).expect("the file"))
+        .expect("an image")
+        .into_rgba8();
+    assert_eq!(joined.get_pixel(0, 22).0, [0, 0, 255, 255]);
+
+    // Each merge is one undo step, back to the three pages as they were.
+    session.undo().expect("undo").expect("a step");
+    assert_eq!(session.project().pages().count(), 2);
+    let undone = session.undo().expect("undo").expect("a step");
+    assert_eq!(undone.pages.added, vec![second]);
+    let project = session.project();
+    let pages: Vec<PageId> = project.pages().map(|page| page.id).collect();
+    assert_eq!(pages, [first, second, third]);
+    assert_eq!(project.page(first).expect("the page").size.height, 10);
+    assert_eq!(names(&session, second), ["block", "paint", "group"]);
+    assert_eq!(
+        serde_json::to_value(layer(&session, raster)).expect("JSON")["offset"],
+        json!({"x": 3, "y": 4})
+    );
+    session.redo().expect("redo").expect("a step");
+    assert_eq!(session.project().pages().count(), 2);
+}
+
+#[test]
+fn merging_strip_regions_keeps_the_one_file() {
+    let (_dir, path) = path();
+    let mut session = Session::create(&path, koharu_scene::Meta::default()).expect("a project");
+    let mut png = Vec::new();
+    image::RgbaImage::from_pixel(20, 30, image::Rgba([9, 9, 9, 255]))
+        .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+        .expect("a PNG");
+    let hash = koharu_scene::Hash::of(&png);
+    let mut ops = vec![json!({"op": "add_file", "bytes": png})];
+    for (index, (y, height)) in [(0, 10), (10, 12), (22, 8)].into_iter().enumerate() {
+        ops.push(
+            json!({"op": "add_page", "index": index, "background": hash.to_string(),
+            "region": {"x": 0, "y": y, "width": 20, "height": height}}),
+        );
+    }
+    let pages = apply(&mut session, ops)
+        .expect("the strip's pages")
+        .pages
+        .added;
+    let first = pages[0];
+
+    merge_down(&mut session, first).expect("a merge");
+    let project = session.project();
+    let merged = project.page(first).expect("the merged page");
+    assert_eq!((merged.size.width, merged.size.height), (20, 22));
+    let background = merged.background.expect("a background");
+    // Still the strip's file, showing both regions; nothing was redrawn.
+    assert_eq!(background.file, hash);
+    let region = background.region.expect("a region");
+    assert_eq!((region.y, region.height), (0, 22));
+
+    merge_down(&mut session, first).expect("another merge");
+    let project = session.project();
+    let background = project
+        .page(first)
+        .expect("the merged page")
+        .background
+        .expect("a background");
+    assert_eq!(background.file, hash);
+    assert_eq!(background.region.expect("a region").height, 30);
+    session.undo().expect("undo").expect("a step");
+    assert_eq!(session.project().pages().count(), 2);
+}

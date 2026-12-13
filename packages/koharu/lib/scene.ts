@@ -211,3 +211,8 @@ export function deletePages(pages: PageId[]): Promise<Change> {
 export function movePage(page: PageId, index: number): Promise<Change> {
   return edit('move_page', [{ op: 'move_page', page, index }])
 }
+
+/** Merges a page with the page below it into one taller page in its place, as one undo step. */
+export function mergePageDown(page: PageId): Promise<Change> {
+  return edit('merge_page_down', [{ op: 'merge_page_down', page }])
+}

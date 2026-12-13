@@ -75,6 +75,12 @@ pub enum Op {
     },
     /// Move a page to `index`, counted after the page is taken out.
     MovePage { page: Ref, index: usize },
+    /// Merge a page with the page below it, as one taller page in its place:
+    /// the wider of the two widths, neither page resized, the lower page's
+    /// layers moved down by this page's height, and the two backgrounds
+    /// joined into one. The page below is removed; a merged page merges
+    /// down again the same way.
+    MergePageDown { page: Ref },
     /// Remove a page with its layers.
     RemovePage { page: Ref },
     /// Add a layer under `parent`, or at the top level of `page`, at `index`
@@ -367,6 +373,7 @@ impl Run<'_, '_> {
                 self.set_background(index, page, background.as_ref())
             }
             Op::MovePage { page, index: to } => self.move_page(index, page, *to),
+            Op::MergePageDown { page } => self.merge_page_down(index, page),
             Op::RemovePage { page } => self.remove_page(page),
             Op::AddLayer {
                 id,

@@ -816,6 +816,14 @@ export type Op =
   | { op: 'set_background'; page: Ref; background: Background | null }
   /**  Move a page to `index`, counted after the page is taken out. */
   | { op: 'move_page'; page: Ref; index: number }
+  /**
+   *  Merge a page with the page below it, as one taller page in its place:
+   *  the wider of the two widths, neither page resized, the lower page's
+   *  layers moved down by this page's height, and the two backgrounds
+   *  joined into one. The page below is removed; a merged page merges
+   *  down again the same way.
+   */
+  | { op: 'merge_page_down'; page: Ref }
   /**  Remove a page with its layers. */
   | { op: 'remove_page'; page: Ref }
   /**
