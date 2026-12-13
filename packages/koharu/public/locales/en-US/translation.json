@@ -371,6 +371,7 @@
     "pageNumber": "Page {{number}}",
     "pages": "Pages",
     "run": {
+      "all": "Run all stages",
       "detect": "Detect",
       "inpaint": "Inpaint",
       "recognize": "Recognize",

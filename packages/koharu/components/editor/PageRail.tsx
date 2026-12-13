@@ -279,7 +279,7 @@ export function PageRail() {
                         dragged={dragged?.page === page.id}
                         target={dragged !== null && dragged.target === index}
                         onSelect={(additive, range) => select(index, additive, range)}
-                        onRun={(stage) => send(commands.runPipeline, { pages: [page.id] }, [stage])}
+                        onRun={(stages) => send(commands.runPipeline, { pages: [page.id] }, stages)}
                         canMerge={index < pages.length - 1 && !merging.isPending}
                         onMerge={() => merging.mutate({ page: page.id, index })}
                         onDelete={() => {
@@ -412,7 +412,7 @@ function PageItem({
   dragged: boolean
   target: boolean
   onSelect: (additive: boolean, range: boolean) => void
-  onRun: (stage: Stage) => void
+  onRun: (stages: Stage[]) => void
   /** Whether a page sits below this one to merge with. */
   canMerge: boolean
   onMerge: () => void
@@ -566,8 +566,9 @@ const pageMenuItem =
   'min-h-7 gap-1 px-1.5 py-0.5 text-[11px] [&_svg:not([class*="size-"])]:size-3.5'
 
 /** A page's actions, as the items of the menu `Item` and `Separator` belong to: each pipeline
- * stage on the page alone, in the pipeline's order, then merging it with the page below and
- * deleting it. The last page's merge is there but disabled, as it has no page below. */
+ * stage on the page alone, in the pipeline's order, then every stage in one run, then merging
+ * it with the page below and deleting it. The last page's merge is there but disabled, as it
+ * has no page below. */
 function PageActions({
   Item,
   Separator,
@@ -578,7 +579,7 @@ function PageActions({
 }: {
   Item: typeof DropdownMenuItem | typeof ContextMenuItem
   Separator: typeof DropdownMenuSeparator | typeof ContextMenuSeparator
-  onRun: (stage: Stage) => void
+  onRun: (stages: Stage[]) => void
   canMerge: boolean
   onMerge: () => void
   onDelete: () => void
@@ -587,10 +588,13 @@ function PageActions({
   return (
     <>
       {pipelineStages.map((stage) => (
-        <Item key={stage} className={pageMenuItem} onClick={() => onRun(stage)}>
+        <Item key={stage} className={pageMenuItem} onClick={() => onRun([stage])}>
           {t(`navigator.run.${stage}`)}
         </Item>
       ))}
+      <Item className={pageMenuItem} onClick={() => onRun([...pipelineStages])}>
+        {t('navigator.run.all')}
+      </Item>
       <Separator />
       <Item className={pageMenuItem} disabled={!canMerge} onClick={onMerge}>
         {t('navigator.mergeDown')}

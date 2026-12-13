@@ -640,7 +640,7 @@ mod tests {
         ] {
             assert!(schema.contains(op), "{op}");
         }
-        for op in ["add_file", "write_pixels", "\"add_page\""] {
+        for op in ["add_file", "write_pixels", "\"add_page\"", "merge_page_down"] {
             assert!(!schema.contains(op), "{op}");
         }
     }

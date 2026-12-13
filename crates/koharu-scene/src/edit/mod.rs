@@ -44,8 +44,8 @@ pub struct Edit {
     pub ops: Vec<Op>,
 }
 
-/// One op of an edit. Variants skipped by schemars carry bytes, which tools
-/// never send.
+/// One op of an edit. Variants skipped by schemars are ones tools never
+/// send: they carry bytes, or merge pages at the user's hand.
 #[derive(Clone, Debug, Serialize, Deserialize, Type, JsonSchema)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Op {
@@ -80,6 +80,7 @@ pub enum Op {
     /// layers moved down by this page's height, and the two backgrounds
     /// joined into one. The page below is removed; a merged page merges
     /// down again the same way.
+    #[schemars(skip)]
     MergePageDown { page: Ref },
     /// Remove a page with its layers.
     RemovePage { page: Ref },

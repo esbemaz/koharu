@@ -8,6 +8,7 @@ import { PageRail } from '@/components/editor/PageRail'
 const desktop = vi.hoisted(() => ({
   edit: vi.fn(async () => ({})),
   show: vi.fn(async () => undefined),
+  runPipeline: vi.fn(async () => undefined),
 }))
 const pages = [1, 2, 3].map((number) => ({
   id: `page-${number}`,
@@ -21,7 +22,7 @@ vi.mock('@koharu/ipc/protocol', () => ({
   commands: {
     edit: desktop.edit,
     show: desktop.show,
-    runPipeline: vi.fn(async () => undefined),
+    runPipeline: desktop.runPipeline,
     getPageThumbnail: vi.fn(async () => new ArrayBuffer(0)),
   },
 }))
@@ -78,6 +79,22 @@ describe('page rail', () => {
         label: 'merge_page_down',
         ops: [{ op: 'merge_page_down', page: 'page-1' }],
       }),
+    )
+  })
+
+  it('runs every pipeline stage on a page from its menu', async () => {
+    const user = userEvent.setup()
+    renderRail()
+
+    await user.click(screen.getByRole('button', { name: 'Actions for Page 1' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Run all stages' }))
+    await waitFor(() =>
+      expect(desktop.runPipeline).toHaveBeenCalledWith({ pages: ['page-1'] }, [
+        'detect',
+        'recognize',
+        'inpaint',
+        'translate',
+      ]),
     )
   })
 })
