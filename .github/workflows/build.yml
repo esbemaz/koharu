@@ -65,5 +65,11 @@ jobs:
         with:
           name: koharu-${{ matrix.os }}
           path: |
-            target/release/koharu*
+            target/release/koharu.exe
+            target/release/koharu
+            target/release/*.dll
+            target/release/*.pak
+            target/release/*.dat
+            target/release/*.bin
+            target/release/locales/**
           retention-days: 3
