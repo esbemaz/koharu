@@ -166,6 +166,7 @@
       "move_page": "移動頁面",
       "paint": "繪製",
       "perspective": "透視",
+      "project_instructions": "專案指示",
       "recognize": "OCR",
       "resize": "調整大小",
       "rotate": "旋轉",
@@ -175,6 +176,7 @@
       "set_text": "編輯文字",
       "set_visibility": "顯示或隱藏",
       "skew": "傾斜",
+      "source_language": "來源語言",
       "translate": "翻譯",
       "update_layer": "變更圖層",
       "update_style": "更新書體",
@@ -185,17 +187,28 @@
   "inference": {
     "entireProject": "整個專案",
     "entireProjectDescription": "處理此專案中的每個頁面。",
+    "fromPage": "起始頁",
+    "fromThisPage": "從此頁開始",
+    "fromThisPageDescription": "處理第 {{page}} 頁到第 {{total}} 頁。",
     "model": "模型",
     "noModel": "無模型",
     "notSet": "未設定",
     "output": "輸出",
+    "pageRange": "頁面範圍…",
+    "pageRangeChosen": "第 {{from}} 頁到第 {{to}} 頁",
+    "pageRangeDescription": "選擇要處理的頁面。",
     "pipelineStages": "處理流程階段",
+    "projectInstructions": "專案指示",
+    "projectInstructionsDescription": "僅用於此專案，如姓名拼寫或語氣。添加在設定中的全域附加指示之後。",
     "providerDefault": "提供者預設值",
     "run": "執行",
+    "runOnPages": "在頁面上執行",
+    "runOnPagesDescription": "此專案共 {{total}} 頁。兩端均包含在內。",
     "runProcessing": "執行處理",
     "scope": "範圍",
     "scopeShort": {
-      "project": "專案",
+      "pages": "第 {{from}}–{{to}} 頁",
+      "project": "全部頁面",
       "selected-pages": "選取範圍"
     },
     "selectPagesFirst": "請先選擇頁面",
@@ -204,13 +217,19 @@
     "selectedCount_other": "已選擇 {{count}} 個頁面",
     "selectedPages": "選取的頁面",
     "selector": "處理設定",
+    "set": "已設定",
     "shortcuts": "處理選項",
+    "sourceLanguage": "來源語言",
+    "sourceLanguageAuto": "自動",
+    "sourceLanguageAutoDescription": "由辨識模型決定，翻譯模型可能猜測。",
+    "sourceLanguageDescription": "此專案以此語言書寫。",
     "stageCount": "{{count}} 個階段",
     "stageCount_one": "{{count}} 個階段",
     "stageCount_other": "{{count}} 個階段",
     "stages": "階段",
     "stop": "停止",
-    "stopProcessing": "停止處理"
+    "stopProcessing": "停止處理",
+    "toPage": "結束頁"
   },
   "inspector": {
     "alignBottom": "底端對齊",
@@ -534,7 +553,7 @@
           "title": "修補器"
         },
         "recognize": {
-          "description": "讀取偵測區域內的原文。",
+          "description": "讀取偵測區域內的來源文字。Hayai OCR 讀取日語、中文、韓語和英語（預設）；Manga OCR AR 與 Baberu OCR 僅讀取日語。",
           "title": "辨識器"
         },
         "translate": {
@@ -546,7 +565,7 @@
       "title": "流程",
       "translator": {
         "instructions": "附加指示",
-        "instructionsDescription": "選填，可使用任何語言和形式，例如名字的寫法或語氣。Koharu 會依原樣把它們附加在自己的系統提示詞之後。",
+        "instructionsDescription": "可選，語言與形式不限，如姓名拼寫或語氣。適用於所有專案；專案自身的指示添加在其後。",
         "reasoning": "推理",
         "reasoningDescription": "翻譯時使用模型推理。",
         "targetLanguageDescription": "選擇文字要翻譯成的語言。",

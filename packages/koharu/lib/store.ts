@@ -51,7 +51,13 @@ export interface Camera {
 
 /** The right pane's tabs. */
 export type Panel = 'layers' | 'story' | 'agent'
-export type PipelineScope = 'selected-pages' | 'project'
+export type PipelineScope = 'selected-pages' | 'project' | 'from-page' | 'page-range'
+
+/** A page range to process, by 1-based page numbers, both ends included. */
+export interface PageRange {
+  from: number
+  to: number
+}
 export const pipelineStages: readonly Stage[] = ['detect', 'recognize', 'inpaint', 'translate']
 
 /** A pipeline run as the activity center shows it, from the pipeline's events. */
@@ -100,6 +106,8 @@ interface KoharuStore {
   /** The text whose Story entry the pointer is over, outlined on the canvas. */
   storyHover: LayerId | null
   processingScope: PipelineScope
+  /** The range the page-range scope runs, as last chosen; null until one is. */
+  processingRange: PageRange | null
   processingStages: Stage[]
   settingsOpen: boolean
   /** The tab Settings opens on. */
@@ -127,6 +135,7 @@ interface KoharuStore {
   showPanel: (panel: Panel) => void
   setStoryHover: (layer: LayerId | null) => void
   setProcessingScope: (scope: PipelineScope) => void
+  setProcessingRange: (range: PageRange) => void
   setProcessingStages: (stages: Stage[]) => void
   setSettingsOpen: (open: boolean, tab?: string) => void
   setOriginal: (original: boolean) => void
@@ -170,6 +179,7 @@ export const useKoharuStore = create<KoharuStore>()(
       panel: 'layers',
       storyHover: null,
       processingScope: 'project',
+      processingRange: null,
       processingStages: [...pipelineStages],
       settingsOpen: false,
       settingsTab: 'appearance',
@@ -187,6 +197,7 @@ export const useKoharuStore = create<KoharuStore>()(
       showPanel: (panel) => set({ panel, storyHover: null }),
       setStoryHover: (storyHover) => set({ storyHover }),
       setProcessingScope: (processingScope) => set({ processingScope }),
+      setProcessingRange: (processingRange) => set({ processingRange }),
       setProcessingStages: (processingStages) => set({ processingStages }),
       setSettingsOpen: (settingsOpen, settingsTab = 'appearance') =>
         set({ settingsOpen, settingsTab }),

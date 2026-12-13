@@ -748,6 +748,19 @@ export type Memory = {
 export type Meta = {
   /**  The faces it sets in place of Preferences', by kernel, then script. */
   styles?: Partial<{ [key in Kernel]: { [key in string]: Face } }>
+  /**
+   *  The language its texts are written in, as a BCP 47 tag, when the user
+   *  has said: it replaces the recognizer's tag for the translator, which
+   *  would otherwise guess, or be told Japanese by a Japanese recognizer.
+   *  None leaves each text's own tag as the recognizer left it.
+   */
+  source_language?: string | null
+  /**
+   *  The user's instructions to the translator for this project alone,
+   *  such as a name's spelling or the tone; they follow the global
+   *  additional instructions in Preferences.
+   */
+  instructions?: string
 }
 
 /**  A model the translator or the agent can use, as rig's catalog describes it. */

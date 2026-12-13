@@ -166,6 +166,7 @@
       "move_page": "نقل الصفحة",
       "paint": "رسم",
       "perspective": "منظور",
+      "project_instructions": "تعليمات المشروع",
       "recognize": "OCR",
       "resize": "تغيير الحجم",
       "rotate": "تدوير",
@@ -175,6 +176,7 @@
       "set_text": "تحرير النص",
       "set_visibility": "إظهار أو إخفاء",
       "skew": "إمالة",
+      "source_language": "لغة المصدر",
       "translate": "الترجمة",
       "update_layer": "تغيير الطبقة",
       "update_style": "تحديث النمط",
@@ -185,17 +187,28 @@
   "inference": {
     "entireProject": "المشروع كاملًا",
     "entireProjectDescription": "معالجة كل صفحة في هذا المشروع.",
+    "fromPage": "من الصفحة",
+    "fromThisPage": "من هذه الصفحة",
+    "fromThisPageDescription": "معالجة الصفحة {{page}} حتى الصفحة {{total}}.",
     "model": "النموذج",
     "noModel": "لا يوجد نموذج",
     "notSet": "غير محدد",
     "output": "الإخراج",
+    "pageRange": "نطاق الصفحات…",
+    "pageRangeChosen": "الصفحة {{from}} حتى {{to}}",
+    "pageRangeDescription": "اختر الصفحات المراد معالجتها.",
     "pipelineStages": "مراحل خط المعالجة",
+    "projectInstructions": "تعليمات المشروع",
+    "projectInstructionsDescription": "لهذا المشروع فقط، مثل كتابة اسم أو النبرة. تُضاف بعد التعليمات الإضافية العامة في الإعدادات.",
     "providerDefault": "افتراضي المزوّد",
     "run": "تشغيل",
+    "runOnPages": "التشغيل على الصفحات",
+    "runOnPagesDescription": "هذا المشروع فيه {{total}} صفحة. كلا الطرفين مشمول.",
     "runProcessing": "تشغيل المعالجة",
     "scope": "النطاق",
     "scopeShort": {
-      "project": "مشروع",
+      "pages": "الصفحات {{from}}–{{to}}",
+      "project": "كل الصفحات",
       "selected-pages": "التحديد"
     },
     "selectPagesFirst": "حدّد الصفحات أولًا",
@@ -204,13 +217,19 @@
     "selectedCount_other": "{{count}} من الصفحات المحدّدة",
     "selectedPages": "الصفحات المحدّدة",
     "selector": "إعدادات المعالجة",
+    "set": "مُعيَّن",
     "shortcuts": "خيارات المعالجة",
+    "sourceLanguage": "لغة المصدر",
+    "sourceLanguageAuto": "تلقائي",
+    "sourceLanguageAutoDescription": "يقرر المعرِّف؛ قد يخمّن المترجم.",
+    "sourceLanguageDescription": "هذا المشروع مكتوب بهذه اللغة.",
     "stageCount": "{{count}} من المراحل",
     "stageCount_one": "{{count}} مرحلة",
     "stageCount_other": "{{count}} من المراحل",
     "stages": "المراحل",
     "stop": "إيقاف",
-    "stopProcessing": "إيقاف المعالجة"
+    "stopProcessing": "إيقاف المعالجة",
+    "toPage": "إلى الصفحة"
   },
   "inspector": {
     "alignBottom": "محاذاة للأسفل",
@@ -534,7 +553,7 @@
           "title": "المرمّم"
         },
         "recognize": {
-          "description": "قراءة النص المصدر داخل المناطق المكتشفة.",
+          "description": "قراءة نص المصدر داخل المناطق المكتشفة. Hayai OCR: اليابانية والصينية والكورية والإنجليزية (الافتراضي). Manga OCR AR وBaberu OCR: اليابانية فقط.",
           "title": "المتعرّف"
         },
         "translate": {
@@ -546,7 +565,7 @@
       "title": "خط المعالجة",
       "translator": {
         "instructions": "تعليمات إضافية",
-        "instructionsDescription": "اختيارية، بأي لغة وأي صيغة، مثل طريقة كتابة اسم أو نبرة الأسلوب. يضيفها Koharu كما هي بعد موجّه النظام الخاص به.",
+        "instructionsDescription": "اختياري، بأي لغة وشكل، مثل كتابة اسم أو النبرة. ينطبق على كل المشاريع؛ تُضاف تعليمات المشروع نفسه بعدها.",
         "reasoning": "التفكير",
         "reasoningDescription": "استخدام تفكير النموذج أثناء الترجمة.",
         "targetLanguageDescription": "اختر اللغة التي تُترجم إليها النصوص.",

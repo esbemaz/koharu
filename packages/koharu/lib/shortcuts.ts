@@ -19,6 +19,8 @@ export const commandKeys = {
   /** Of the area the marquee, the lasso, and the magic wand marked. */
   deselect: 'mod+d',
   delete: 'Delete',
+  /** Merges the shown page with the page below it into one taller page. */
+  mergePageDown: 'mod+m',
   /** Fit on Screen. */
   fit: 'mod+Digit0',
   /** Photoshop's View → 100%. */

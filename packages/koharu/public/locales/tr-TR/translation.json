@@ -166,6 +166,7 @@
       "move_page": "Sayfayı taşı",
       "paint": "Boya",
       "perspective": "Perspektif",
+      "project_instructions": "Proje talimatları",
       "recognize": "OCR",
       "resize": "Yeniden boyutlandır",
       "rotate": "Döndür",
@@ -175,6 +176,7 @@
       "set_text": "Metni düzenle",
       "set_visibility": "Göster veya gizle",
       "skew": "Eğ",
+      "source_language": "Kaynak dil",
       "translate": "Çeviri",
       "update_layer": "Katmanı değiştir",
       "update_style": "Stili güncelle",
@@ -185,17 +187,28 @@
   "inference": {
     "entireProject": "Tüm proje",
     "entireProjectDescription": "Bu projedeki tüm sayfaları işler.",
+    "fromPage": "Sayfadan",
+    "fromThisPage": "Bu sayfadan itibaren",
+    "fromThisPageDescription": "{{page}}. sayfadan {{total}}. sayfaya kadar işle.",
     "model": "Model",
     "noModel": "Model yok",
     "notSet": "Ayarlanmadı",
     "output": "Çıktı",
+    "pageRange": "Sayfa aralığı…",
+    "pageRangeChosen": "{{from}}. sayfadan {{to}}. sayfaya",
+    "pageRangeDescription": "İşlenecek sayfaları seçin.",
     "pipelineStages": "İşlem hattı aşamaları",
+    "projectInstructions": "Proje talimatları",
+    "projectInstructionsDescription": "Yalnızca bu proje için; bir adın yazımı veya ton gibi. Ayarlardaki genel ek talimatlardan sonra eklenir.",
     "providerDefault": "Sağlayıcı varsayılanı",
     "run": "Çalıştır",
+    "runOnPages": "Sayfalarda çalıştır",
+    "runOnPagesDescription": "Bu projede {{total}} sayfa var. İki uç da dahil.",
     "runProcessing": "İşlemeyi çalıştır",
     "scope": "Kapsam",
     "scopeShort": {
-      "project": "Proje",
+      "pages": "Sayfalar {{from}}–{{to}}",
+      "project": "Tüm sayfalar",
       "selected-pages": "Seçim"
     },
     "selectPagesFirst": "Önce sayfaları seçin",
@@ -204,13 +217,19 @@
     "selectedCount_other": "{{count}} sayfa seçildi",
     "selectedPages": "Seçili sayfalar",
     "selector": "İşleme ayarları",
+    "set": "Ayarlandı",
     "shortcuts": "İşleme seçenekleri",
+    "sourceLanguage": "Kaynak dil",
+    "sourceLanguageAuto": "Otomatik",
+    "sourceLanguageAutoDescription": "Tanıyıcı karar verir; çevirmen tahmin edebilir.",
+    "sourceLanguageDescription": "Bu proje bu dilde yazılmıştır.",
     "stageCount": "{{count}} aşama",
     "stageCount_one": "{{count}} aşama",
     "stageCount_other": "{{count}} aşama",
     "stages": "Aşamalar",
     "stop": "Durdur",
-    "stopProcessing": "İşlemeyi durdur"
+    "stopProcessing": "İşlemeyi durdur",
+    "toPage": "Sayfaya kadar"
   },
   "inspector": {
     "alignBottom": "Alta hizala",
@@ -534,7 +553,7 @@
           "title": "Doldurucu"
         },
         "recognize": {
-          "description": "Algılanan bölgelerdeki kaynak metni okur.",
+          "description": "Algılanan bölgelerdeki kaynak metni okur. Hayai OCR Japonca, Çince, Korece ve İngilizce okur (varsayılan); Manga OCR AR ve Baberu OCR yalnızca Japonca okur.",
           "title": "Tanıyıcı"
         },
         "translate": {
@@ -546,7 +565,7 @@
       "title": "İşlem hattı",
       "translator": {
         "instructions": "Ek talimatlar",
-        "instructionsDescription": "İsteğe bağlı, herhangi bir dilde ve biçimde; örneğin bir adın yazılışı ya da üslup. Koharu bunları kendi sistem isteminin ardından olduğu gibi ekler.",
+        "instructionsDescription": "İsteğe bağlı, her dilde ve biçimde; bir adın yazımı veya ton gibi. Tüm projelere uygulanır; projenin kendi talimatları bunlardan sonra eklenir.",
         "reasoning": "Akıl yürütme",
         "reasoningDescription": "Çeviri sırasında model akıl yürütmesini kullanır.",
         "targetLanguageDescription": "Metnin çevrileceği dili seçin.",

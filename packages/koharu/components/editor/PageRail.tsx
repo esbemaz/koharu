@@ -20,6 +20,7 @@ import { useDebounce } from 'use-debounce'
 import { HardwareStatus } from '@/components/editor/HardwareStatus'
 import { send, thumbnailKey, useImportPages, usePage, useProject } from '@/lib/queries'
 import { deletePages, mergePageDown, movePage } from '@/lib/scene'
+import { useShortcut } from '@/lib/shortcuts'
 import { pipelineStages, useKoharuStore } from '@/lib/store'
 import { commands, type ImportSource, type PageSummary, type Stage } from '@koharu/ipc/protocol'
 import {
@@ -131,6 +132,9 @@ export function PageRail() {
         selectLayers([])
       }
       await mergePageDown(page)
+      // Shown again, so the canvas renders the merged page at its new
+      // height at once, rather than the page as it was before the merge.
+      await commands.show(page, null)
     },
     onSuccess: (_, { page, index }) => {
       selectPages([page])
@@ -159,6 +163,19 @@ export function PageRail() {
   }
   useHotkeys('pagedown', () => turn(1), turnKeys)
   useHotkeys('pageup', () => turn(-1), turnKeys)
+
+  // Merge page down on the shown page, as its menu item does; the last page
+  // has nothing below it to merge with.
+  useShortcut(
+    'mergePageDown',
+    () => {
+      const index = pages.findIndex((page) => page.id === active)
+      if (active && index >= 0 && index < pages.length - 1 && !merging.isPending) {
+        merging.mutate({ page: active, index })
+      }
+    },
+    turnKeys,
+  )
 
   // Ctrl or Command and the wheel over the page list turns the page, one
   // page for each wheel gesture, as the reader's wheel does; over the

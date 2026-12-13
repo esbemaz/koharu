@@ -166,6 +166,7 @@
       "move_page": "페이지 이동",
       "paint": "칠하기",
       "perspective": "원근",
+      "project_instructions": "프로젝트 지시",
       "recognize": "OCR",
       "resize": "크기 조정",
       "rotate": "회전",
@@ -175,6 +176,7 @@
       "set_text": "텍스트 편집",
       "set_visibility": "표시/숨기기",
       "skew": "비스듬하게",
+      "source_language": "원문 언어",
       "translate": "번역",
       "update_layer": "레이어 변경",
       "update_style": "서체 업데이트",
@@ -185,17 +187,28 @@
   "inference": {
     "entireProject": "전체 프로젝트",
     "entireProjectDescription": "이 프로젝트의 모든 페이지를 처리합니다.",
+    "fromPage": "시작 페이지",
+    "fromThisPage": "이 페이지부터",
+    "fromThisPageDescription": "{{page}}페이지부터 {{total}}페이지까지 처리합니다.",
     "model": "모델",
     "noModel": "모델 없음",
     "notSet": "설정되지 않음",
     "output": "출력",
+    "pageRange": "페이지 범위…",
+    "pageRangeChosen": "{{from}}페이지부터 {{to}}페이지까지",
+    "pageRangeDescription": "처리할 페이지를 선택합니다.",
     "pipelineStages": "파이프라인 단계",
+    "projectInstructions": "프로젝트 지시",
+    "projectInstructionsDescription": "이 프로젝트에만 적용됩니다. 이름 표기나 어조 등. 설정의 전역 추가 지시 뒤에 붙습니다.",
     "providerDefault": "제공자 기본값",
     "run": "실행",
+    "runOnPages": "페이지 지정 실행",
+    "runOnPagesDescription": "이 프로젝트는 {{total}}페이지입니다. 양쪽 끝을 포함합니다.",
     "runProcessing": "처리 실행",
     "scope": "범위",
     "scopeShort": {
-      "project": "프로젝트",
+      "pages": "{{from}}–{{to}}페이지",
+      "project": "모든 페이지",
       "selected-pages": "선택 항목"
     },
     "selectPagesFirst": "먼저 페이지를 선택하세요",
@@ -204,13 +217,19 @@
     "selectedCount_other": "선택한 페이지 {{count}}개",
     "selectedPages": "선택한 페이지",
     "selector": "처리 설정",
+    "set": "설정됨",
     "shortcuts": "처리 옵션",
+    "sourceLanguage": "원문 언어",
+    "sourceLanguageAuto": "자동",
+    "sourceLanguageAutoDescription": "인식 모델이 정하고, 번역 모델이 추측할 수 있습니다.",
+    "sourceLanguageDescription": "이 프로젝트는 이 언어로 쓰였습니다.",
     "stageCount": "{{count}}단계",
     "stageCount_one": "{{count}}단계",
     "stageCount_other": "{{count}}단계",
     "stages": "단계",
     "stop": "중지",
-    "stopProcessing": "처리 중지"
+    "stopProcessing": "처리 중지",
+    "toPage": "종료 페이지"
   },
   "inspector": {
     "alignBottom": "아래 정렬",
@@ -534,7 +553,7 @@
           "title": "인페인터"
         },
         "recognize": {
-          "description": "감지된 영역 안의 원문을 읽습니다.",
+          "description": "감지된 영역의 원문을 읽습니다. Hayai OCR은 일본어·중국어·한국어·영어(기본값), Manga OCR AR과 Baberu OCR은 일본어만 읽습니다.",
           "title": "인식기"
         },
         "translate": {
@@ -546,7 +565,7 @@
       "title": "파이프라인",
       "translator": {
         "instructions": "추가 지시",
-        "instructionsDescription": "선택 사항이며 어떤 언어와 형식으로든 쓸 수 있습니다(이름 표기나 말투 등). Koharu는 자체 시스템 프롬프트 뒤에 쓴 그대로 덧붙입니다.",
+        "instructionsDescription": "선택 사항입니다. 언어와 형식은 자유이며 이름 표기나 어조 등. 모든 프로젝트에 적용되고, 프로젝트별 지시는 그 뒤에 붙습니다.",
         "reasoning": "추론",
         "reasoningDescription": "번역할 때 모델 추론을 사용합니다.",
         "targetLanguageDescription": "텍스트를 번역할 언어를 선택합니다.",

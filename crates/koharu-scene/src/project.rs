@@ -5,6 +5,7 @@
 
 use std::{collections::BTreeMap, slice};
 
+use icu_locale_core::LanguageIdentifier;
 use image::DynamicImage;
 use imbl::{OrdMap, Vector};
 use schemars::JsonSchema;
@@ -42,6 +43,18 @@ pub struct Meta {
     #[serde(default)]
     #[specta(type = BTreeMap<Kernel, BTreeMap<String, Face>>)]
     pub styles: OrdMap<Kernel, OrdMap<Script, Face>>,
+    /// The language its texts are written in, as a BCP 47 tag, when the user
+    /// has said: it replaces the recognizer's tag for the translator, which
+    /// would otherwise guess, or be told Japanese by a Japanese recognizer.
+    /// None leaves each text's own tag as the recognizer left it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(type = Option<String>)]
+    pub source_language: Option<LanguageIdentifier>,
+    /// The user's instructions to the translator for this project alone,
+    /// such as a name's spelling or the tone; they follow the global
+    /// additional instructions in Preferences.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub instructions: String,
 }
 
 /// A page: its size, the scan under it, and its layers with everything

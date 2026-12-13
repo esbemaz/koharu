@@ -39,10 +39,17 @@ Create, open, or delete projects here. A project's name is its file name, so a n
     from its actions menu. Deletion can be undone. Page order determines processing and export
     order.
 
-    **Merge page down**, in a page's actions menu or its right-click menu, joins a page with the
-    page below it into one taller page: neither page is resized, the lower page's layers move down
-    under the upper page's, and the two backgrounds become one. A merged page can merge down again.
-    Merging is one undo step, as deletion is.
+    **Merge page down**, in a page's actions menu or its right-click menu, or `Ctrl+M`
+    (`Command+M` on macOS), joins a page with the page below it into one taller page: neither page
+    is resized, the lower page's layers move down under the upper page's, and the two backgrounds
+    become one. A merged page can merge down again. Merging is one undo step, as deletion is.
+
+    The **Scope** dropdown beside **Run** chooses what it processes: the entire project, the
+    selected pages, **From this page** to the last page, or a **Page range**. Its **Source
+    language** tells the translator what language this project is written in, for when the
+    recognizer would guess or name another, and its **Project instructions** are this project's
+    own instructions to the translator, added after the global Additional instructions in
+    Settings.
 
     The same menu runs one pipeline stage on the page — **Detect**, **Recognize**, **Inpaint**,
     or **Translate** — or **Run all stages**, which runs the four in order in a single run.

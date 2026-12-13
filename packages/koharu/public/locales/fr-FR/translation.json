@@ -166,6 +166,7 @@
       "move_page": "Déplacer la page",
       "paint": "Peindre",
       "perspective": "Perspective",
+      "project_instructions": "Instructions du projet",
       "recognize": "OCR",
       "resize": "Redimensionner",
       "rotate": "Faire pivoter",
@@ -175,6 +176,7 @@
       "set_text": "Modifier le texte",
       "set_visibility": "Afficher ou masquer",
       "skew": "Incliner",
+      "source_language": "Langue source",
       "translate": "Traduction",
       "update_layer": "Modifier le calque",
       "update_style": "Mettre à jour le style",
@@ -185,17 +187,28 @@
   "inference": {
     "entireProject": "Projet entier",
     "entireProjectDescription": "Traiter toutes les pages de ce projet.",
+    "fromPage": "De la page",
+    "fromThisPage": "À partir de cette page",
+    "fromThisPageDescription": "Traiter de la page {{page}} à la page {{total}}.",
     "model": "Modèle",
     "noModel": "Aucun modèle",
     "notSet": "Non défini",
     "output": "Sortie",
+    "pageRange": "Plage de pages…",
+    "pageRangeChosen": "De la page {{from}} à {{to}}",
+    "pageRangeDescription": "Choisissez les pages à traiter.",
     "pipelineStages": "Étapes du pipeline",
+    "projectInstructions": "Instructions du projet",
+    "projectInstructionsDescription": "Pour ce projet uniquement, comme l'orthographe d'un nom ou le ton. Ajoutées après les instructions supplémentaires globales des Réglages.",
     "providerDefault": "Par défaut du fournisseur",
     "run": "Lancer",
+    "runOnPages": "Exécuter sur les pages",
+    "runOnPagesDescription": "Ce projet compte {{total}} pages. Les deux extrémités sont incluses.",
     "runProcessing": "Lancer le traitement",
     "scope": "Portée",
     "scopeShort": {
-      "project": "Projet",
+      "pages": "Pages {{from}}–{{to}}",
+      "project": "Toutes les pages",
       "selected-pages": "Sélection"
     },
     "selectPagesFirst": "Sélectionnez d’abord des pages",
@@ -204,13 +217,19 @@
     "selectedCount_other": "{{count}} pages sélectionnées",
     "selectedPages": "Pages sélectionnées",
     "selector": "Paramètres de traitement",
+    "set": "Défini",
     "shortcuts": "Options de traitement",
+    "sourceLanguage": "Langue source",
+    "sourceLanguageAuto": "Automatique",
+    "sourceLanguageAutoDescription": "Le reconnaisseur décide ; le traducteur peut deviner.",
+    "sourceLanguageDescription": "Ce projet est écrit dans cette langue.",
     "stageCount": "{{count}} étapes",
     "stageCount_one": "{{count}} étape",
     "stageCount_other": "{{count}} étapes",
     "stages": "Étapes",
     "stop": "Arrêter",
-    "stopProcessing": "Arrêter le traitement"
+    "stopProcessing": "Arrêter le traitement",
+    "toPage": "À la page"
   },
   "inspector": {
     "alignBottom": "Aligner en bas",
@@ -534,7 +553,7 @@
           "title": "Retoucheur"
         },
         "recognize": {
-          "description": "Lire le texte source dans les zones détectées.",
+          "description": "Lire le texte source dans les régions détectées. Hayai OCR lit le japonais, le chinois, le coréen et l'anglais (par défaut) ; Manga OCR AR et Baberu OCR ne lisent que le japonais.",
           "title": "Reconnaisseur"
         },
         "translate": {
@@ -546,7 +565,7 @@
       "title": "Pipeline",
       "translator": {
         "instructions": "Instructions supplémentaires",
-        "instructionsDescription": "Facultatives, dans n’importe quelle langue et sous n’importe quelle forme, comme l’orthographe d’un nom ou le ton. Koharu les ajoute telles quelles après sa propre instruction système.",
+        "instructionsDescription": "Facultatif, dans toute langue et forme, comme l'orthographe d'un nom ou le ton. S'applique à tous les projets ; les instructions propres à un projet s'ajoutent après.",
         "reasoning": "Raisonnement",
         "reasoningDescription": "Utiliser le raisonnement du modèle pendant la traduction.",
         "targetLanguageDescription": "Choisissez la langue dans laquelle traduire le texte.",

@@ -24,7 +24,7 @@ use icu_locale::LocaleExpander;
 use icu_locale_core::{LanguageIdentifier, Locale, langid, subtags::language};
 use indoc::formatdoc;
 use koharu_llm::rig::{completion::Reasoning, driver::DynModel};
-use koharu_scene::{Block, LayerId, Op, PageId, Project};
+use koharu_scene::{Block, LayerId, Meta, Op, PageId, Project};
 use serde::{Deserialize, Deserializer, Serialize, de::Error as _};
 use serde_json::{Value, json};
 use tokio::sync::OwnedMutexGuard;
@@ -82,21 +82,30 @@ impl Default for TranslatorConfig {
 /// (93ac63774d1c6939aec05e6f0f191bf90f225365, Apache-2.0), for the JSON the
 /// answer is parsed by; then the user's instructions as they wrote them,
 /// whatever their form.
-fn system(config: &TranslatorConfig) -> Result<String> {
-    let template = formatdoc! {"
-        Translate the manga text in each message into {target}. Each message is a page's texts as a JSON object, numbered in reading order: translate only the values, and never alter the structure or the keys. Output only the translated JSON, without any explanation.",
+fn system(config: &TranslatorConfig, meta: &Meta) -> Result<String> {
+    // The source is named only when the project says what it is: a recognizer
+    // that reads one language tags every text with it, and a multilingual one
+    // leaves the model to guess, which kanji and hanzi invite it to get wrong.
+    let from = match &meta.source_language {
+        Some(source) => format!(" from {}", name(source)?),
+        None => String::new(),
+    };
+    let mut system = formatdoc! {"
+        Translate the manga text in each message{from} into {target}. Each message is a page's texts as a JSON object, numbered in reading order: translate only the values, and never alter the structure or the keys. Output only the translated JSON, without any explanation.",
         target = name(&config.target)?,
     };
-    Ok(match config.instructions.trim() {
-        "" => template,
-        instructions => formatdoc! {"
-            {template}
+    // The global instructions first, then the project's own, each as written.
+    for instructions in [&config.instructions, &meta.instructions] {
+        let instructions = instructions.trim();
+        if !instructions.is_empty() {
+            system = formatdoc! {"
+                {system}
 
-            {instructions}",
-            template = template,
-            instructions = instructions,
-        },
-    })
+                {instructions}",
+            };
+        }
+    }
+    Ok(system)
 }
 
 fn target<'de, D: Deserializer<'de>>(deserializer: D) -> Result<LanguageIdentifier, D::Error> {
@@ -113,6 +122,8 @@ struct Page {
     texts: Vec<String>,
     image: Option<String>,
     history: Vec<Exchange>,
+    /// The project's own say about its language and translation.
+    meta: Meta,
 }
 
 pub(crate) async fn translate(
@@ -149,7 +160,7 @@ pub(crate) async fn translate(
             conversation.hosted(&translator).await?
         }
     };
-    let system = system(&translator)?;
+    let system = system(&translator, &page.meta)?;
     let turn = Turn::new(
         system,
         target_lang(&translator.target),
@@ -202,12 +213,18 @@ fn page(member: &Member, vision: bool, target: &LanguageIdentifier) -> Result<Op
         Some((project, scan)) => (project, Some(sight(&scan)?)),
         None => (member.session.lock().project(), None),
     };
+    let meta = project.meta().clone();
     let (blocks, texts): (Vec<_>, Vec<_>) = member
         .blocks(&project)
         .into_iter()
         .map(|(id, block)| {
             let text = block.source.content.text();
-            ((id, block.source.language.clone()), text)
+            // The project's word on its language over the recognizer's tag.
+            let source = meta
+                .source_language
+                .clone()
+                .unwrap_or_else(|| block.source.language.clone());
+            ((id, source), text)
         })
         .filter(|(_, text)| !text.trim().is_empty())
         .unzip();
@@ -216,6 +233,7 @@ fn page(member: &Member, vision: bool, target: &LanguageIdentifier) -> Result<Op
         texts,
         image,
         history: conversation::history(&project, member.page, target),
+        meta,
     }))
 }
 
@@ -428,7 +446,8 @@ mod tests {
 
     #[test]
     fn instructions_follow_the_whole_template() {
-        let template = system(&TranslatorConfig::default()).expect("English names it");
+        let template =
+            system(&TranslatorConfig::default(), &Meta::default()).expect("English names it");
         let config = TranslatorConfig {
             instructions: indoc! {"
 
@@ -441,7 +460,7 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            system(&config).expect("English names it"),
+            system(&config, &Meta::default()).expect("English names it"),
             formatdoc! {"
                 {template}
 
@@ -450,6 +469,30 @@ mod tests {
                 敬称は残す。",
                 template = template,
             }
+        );
+    }
+
+    #[test]
+    fn a_projects_language_and_instructions_follow_the_global_ones() {
+        let config = TranslatorConfig {
+            instructions: "Keep honorifics.".to_owned(),
+            ..Default::default()
+        };
+        let meta = Meta {
+            source_language: Some(langid!("zh-Hans")),
+            instructions: "白内裤 is underwear, not a name.".to_owned(),
+            ..Default::default()
+        };
+        let system = system(&config, &meta).expect("English names it");
+        assert!(
+            system.starts_with(
+                "Translate the manga text in each message from Simplified Chinese into English."
+            ),
+            "{system}"
+        );
+        assert!(
+            system.ends_with("Keep honorifics.\n\n白内裤 is underwear, not a name."),
+            "{system}"
         );
     }
 }

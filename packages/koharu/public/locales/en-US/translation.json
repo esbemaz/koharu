@@ -166,6 +166,7 @@
       "move_page": "Move page",
       "paint": "Paint",
       "perspective": "Perspective",
+      "project_instructions": "Project instructions",
       "recognize": "OCR",
       "resize": "Resize",
       "rotate": "Rotate",
@@ -175,6 +176,7 @@
       "set_text": "Edit text",
       "set_visibility": "Show or hide",
       "skew": "Skew",
+      "source_language": "Source language",
       "translate": "Translation",
       "update_layer": "Change layer",
       "update_style": "Update style",
@@ -185,17 +187,28 @@
   "inference": {
     "entireProject": "Entire project",
     "entireProjectDescription": "Process every page in this project.",
+    "fromPage": "From page",
+    "fromThisPage": "From this page",
+    "fromThisPageDescription": "Process page {{page}} through page {{total}}.",
     "model": "Model",
     "noModel": "No model",
     "notSet": "Not set",
     "output": "Output",
+    "pageRange": "Page range…",
+    "pageRangeChosen": "Page {{from}} through {{to}}",
+    "pageRangeDescription": "Choose the pages to process.",
     "pipelineStages": "Pipeline stages",
+    "projectInstructions": "Project instructions",
+    "projectInstructionsDescription": "For this project only, such as a name's spelling or the tone. Added after the global Additional instructions in Settings.",
     "providerDefault": "Provider default",
     "run": "Run",
+    "runOnPages": "Run on pages",
+    "runOnPagesDescription": "This project has {{total}} pages. Both ends are included.",
     "runProcessing": "Run processing",
     "scope": "Scope",
     "scopeShort": {
-      "project": "Project",
+      "pages": "Pages {{from}}–{{to}}",
+      "project": "All pages",
       "selected-pages": "Selection"
     },
     "selectPagesFirst": "Select pages first",
@@ -204,13 +217,19 @@
     "selectedCount_other": "{{count}} selected pages",
     "selectedPages": "Selected pages",
     "selector": "Processing settings",
+    "set": "Set",
     "shortcuts": "Processing options",
+    "sourceLanguage": "Source language",
+    "sourceLanguageAuto": "Auto",
+    "sourceLanguageAutoDescription": "The recognizer decides; the translator may guess.",
+    "sourceLanguageDescription": "This project is written in this language.",
     "stageCount": "{{count}} stages",
     "stageCount_one": "{{count}} stage",
     "stageCount_other": "{{count}} stages",
     "stages": "Stages",
     "stop": "Stop",
-    "stopProcessing": "Stop processing"
+    "stopProcessing": "Stop processing",
+    "toPage": "To page"
   },
   "inspector": {
     "alignBottom": "Align bottom",
@@ -534,7 +553,7 @@
           "title": "Inpainter"
         },
         "recognize": {
-          "description": "Read the source text inside detected regions.",
+          "description": "Read the source text inside detected regions. Hayai OCR reads Japanese, Chinese, Korean, and English (the default); Manga OCR AR and Baberu OCR read Japanese only.",
           "title": "Recognizer"
         },
         "translate": {
@@ -546,7 +565,7 @@
       "title": "Pipeline",
       "translator": {
         "instructions": "Additional instructions",
-        "instructionsDescription": "Optional, in any language and form, such as a name's spelling or the tone. Koharu adds them, as written, after its own system prompt.",
+        "instructionsDescription": "Optional, in any language and form, such as a name's spelling or the tone. Applies to every project; a project's own instructions are added after these.",
         "reasoning": "Reasoning",
         "reasoningDescription": "Use model reasoning during translation.",
         "targetLanguageDescription": "Choose the language to translate text into.",

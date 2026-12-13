@@ -212,6 +212,19 @@ export function movePage(page: PageId, index: number): Promise<Change> {
   return edit('move_page', [{ op: 'move_page', page, index }])
 }
 
+/** Says what language this project's texts are written in, as a BCP 47 tag, or `null` to leave
+ * each text's tag as the recognizer left it. The translator is told it, so Chinese text a
+ * Japanese recognizer read isn't translated as Japanese. */
+export function setSourceLanguage(language: string | null): Promise<Change> {
+  return edit('source_language', [{ op: 'update_meta', patch: { source_language: language } }])
+}
+
+/** Sets this project's own instructions to the translator, which follow the global additional
+ * instructions in Preferences. */
+export function setProjectInstructions(instructions: string): Promise<Change> {
+  return edit('project_instructions', [{ op: 'update_meta', patch: { instructions } }])
+}
+
 /** Merges a page with the page below it into one taller page in its place, as one undo step. */
 export function mergePageDown(page: PageId): Promise<Change> {
   return edit('merge_page_down', [{ op: 'merge_page_down', page }])

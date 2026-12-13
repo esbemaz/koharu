@@ -166,6 +166,7 @@
       "move_page": "Mover página",
       "paint": "Pintar",
       "perspective": "Perspectiva",
+      "project_instructions": "Instrucciones del proyecto",
       "recognize": "OCR",
       "resize": "Cambiar tamaño",
       "rotate": "Rotar",
@@ -175,6 +176,7 @@
       "set_text": "Editar texto",
       "set_visibility": "Mostrar u ocultar",
       "skew": "Sesgar",
+      "source_language": "Idioma de origen",
       "translate": "Traducción",
       "update_layer": "Cambiar capa",
       "update_style": "Actualizar estilo",
@@ -185,17 +187,28 @@
   "inference": {
     "entireProject": "Proyecto completo",
     "entireProjectDescription": "Procesa todas las páginas de este proyecto.",
+    "fromPage": "Desde la página",
+    "fromThisPage": "Desde esta página",
+    "fromThisPageDescription": "Procesar de la página {{page}} a la {{total}}.",
     "model": "Modelo",
     "noModel": "Sin modelo",
     "notSet": "Sin definir",
     "output": "Salida",
+    "pageRange": "Rango de páginas…",
+    "pageRangeChosen": "De la página {{from}} a la {{to}}",
+    "pageRangeDescription": "Elige las páginas a procesar.",
     "pipelineStages": "Etapas del flujo",
+    "projectInstructions": "Instrucciones del proyecto",
+    "projectInstructionsDescription": "Solo para este proyecto, como la ortografía de un nombre o el tono. Se añaden después de las instrucciones adicionales globales de Ajustes.",
     "providerDefault": "Predeterminado del proveedor",
     "run": "Ejecutar",
+    "runOnPages": "Ejecutar en páginas",
+    "runOnPagesDescription": "Este proyecto tiene {{total}} páginas. Ambos extremos están incluidos.",
     "runProcessing": "Ejecutar procesamiento",
     "scope": "Ámbito",
     "scopeShort": {
-      "project": "Proyecto",
+      "pages": "Páginas {{from}}–{{to}}",
+      "project": "Todas las páginas",
       "selected-pages": "Selección"
     },
     "selectPagesFirst": "Primero selecciona páginas",
@@ -204,13 +217,19 @@
     "selectedCount_other": "{{count}} páginas seleccionadas",
     "selectedPages": "Páginas seleccionadas",
     "selector": "Ajustes de procesamiento",
+    "set": "Definido",
     "shortcuts": "Opciones de procesamiento",
+    "sourceLanguage": "Idioma de origen",
+    "sourceLanguageAuto": "Automático",
+    "sourceLanguageAutoDescription": "Lo decide el reconocedor; el traductor puede adivinar.",
+    "sourceLanguageDescription": "Este proyecto está escrito en este idioma.",
     "stageCount": "{{count}} etapas",
     "stageCount_one": "{{count}} etapas",
     "stageCount_other": "{{count}} etapas",
     "stages": "Etapas",
     "stop": "Detener",
-    "stopProcessing": "Detener procesamiento"
+    "stopProcessing": "Detener procesamiento",
+    "toPage": "Hasta la página"
   },
   "inspector": {
     "alignBottom": "Alinear abajo",
@@ -534,7 +553,7 @@
           "title": "Rellenador"
         },
         "recognize": {
-          "description": "Lee el texto original dentro de las regiones detectadas.",
+          "description": "Lee el texto de origen en las regiones detectadas. Hayai OCR lee japonés, chino, coreano e inglés (el predeterminado); Manga OCR AR y Baberu OCR solo leen japonés.",
           "title": "Reconocedor"
         },
         "translate": {
@@ -546,7 +565,7 @@
       "title": "Canalización",
       "translator": {
         "instructions": "Instrucciones adicionales",
-        "instructionsDescription": "Opcionales, en cualquier idioma y forma, como la grafía de un nombre o el tono. Koharu las añade tal cual después de su propia instrucción de sistema.",
+        "instructionsDescription": "Opcional, en cualquier idioma y forma, como la ortografía de un nombre o el tono. Se aplica a todos los proyectos; las instrucciones de cada proyecto se añaden después.",
         "reasoning": "Razonamiento",
         "reasoningDescription": "Utiliza el razonamiento del modelo durante la traducción.",
         "targetLanguageDescription": "Elige el idioma al que se traducirá el texto.",

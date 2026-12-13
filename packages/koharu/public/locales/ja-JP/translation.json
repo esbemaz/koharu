@@ -166,6 +166,7 @@
       "move_page": "ページを移動",
       "paint": "ペイント",
       "perspective": "遠近法",
+      "project_instructions": "プロジェクトの指示",
       "recognize": "OCR",
       "resize": "サイズ変更",
       "rotate": "回転",
@@ -175,6 +176,7 @@
       "set_text": "テキストを編集",
       "set_visibility": "表示/非表示",
       "skew": "ゆがみ",
+      "source_language": "原文の言語",
       "translate": "翻訳",
       "update_layer": "レイヤーを変更",
       "update_style": "書体を更新",
@@ -185,17 +187,28 @@
   "inference": {
     "entireProject": "プロジェクト全体",
     "entireProjectDescription": "このプロジェクトの全ページを処理します。",
+    "fromPage": "開始ページ",
+    "fromThisPage": "このページから",
+    "fromThisPageDescription": "{{page}}ページ目から{{total}}ページ目まで処理します。",
     "model": "モデル",
     "noModel": "モデルなし",
     "notSet": "未設定",
     "output": "出力",
+    "pageRange": "ページ範囲…",
+    "pageRangeChosen": "{{from}}ページ目から{{to}}ページ目まで",
+    "pageRangeDescription": "処理するページを選びます。",
     "pipelineStages": "パイプラインの工程",
+    "projectInstructions": "プロジェクトの指示",
+    "projectInstructionsDescription": "このプロジェクトだけの指示です。名前の表記や口調など。設定の全体の追加指示の後に加えられます。",
     "providerDefault": "プロバイダーの既定値",
     "run": "実行",
+    "runOnPages": "ページを指定して実行",
+    "runOnPagesDescription": "このプロジェクトは{{total}}ページです。両端を含みます。",
     "runProcessing": "処理を実行",
     "scope": "範囲",
     "scopeShort": {
-      "project": "プロジェクト",
+      "pages": "{{from}}–{{to}}ページ",
+      "project": "全ページ",
       "selected-pages": "選択範囲"
     },
     "selectPagesFirst": "先にページを選択してください",
@@ -204,13 +217,19 @@
     "selectedCount_other": "選択中のページ: {{count}}件",
     "selectedPages": "選択したページ",
     "selector": "処理設定",
+    "set": "設定済み",
     "shortcuts": "処理オプション",
+    "sourceLanguage": "原文の言語",
+    "sourceLanguageAuto": "自動",
+    "sourceLanguageAutoDescription": "認識モデルが決め、翻訳モデルが推測することがあります。",
+    "sourceLanguageDescription": "このプロジェクトはこの言語で書かれています。",
     "stageCount": "{{count}}工程",
     "stageCount_one": "{{count}}工程",
     "stageCount_other": "{{count}}工程",
     "stages": "工程",
     "stop": "停止",
-    "stopProcessing": "処理を停止"
+    "stopProcessing": "処理を停止",
+    "toPage": "終了ページ"
   },
   "inspector": {
     "alignBottom": "下揃え",
@@ -534,7 +553,7 @@
           "title": "インペイントエンジン"
         },
         "recognize": {
-          "description": "検出領域内の原文を読み取ります。",
+          "description": "検出された領域の原文を読みます。Hayai OCRは日本語・中国語・韓国語・英語（既定）、Manga OCR ARとBaberu OCRは日本語のみです。",
           "title": "認識エンジン"
         },
         "translate": {
@@ -546,7 +565,7 @@
       "title": "パイプライン",
       "translator": {
         "instructions": "追加の指示",
-        "instructionsDescription": "任意。どの言語・形式でも書けます（名前の表記や口調など）。Koharu は自身のシステムプロンプトの後に、書いたとおりに追加します。",
+        "instructionsDescription": "任意です。言語や形式は自由で、名前の表記や口調など。全プロジェクトに適用され、各プロジェクトの指示はその後に加えられます。",
         "reasoning": "推論",
         "reasoningDescription": "翻訳時にモデルの推論を使用します。",
         "targetLanguageDescription": "テキストの翻訳先言語を選択します。",

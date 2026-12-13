@@ -166,6 +166,7 @@
       "move_page": "Di chuyển trang",
       "paint": "Vẽ",
       "perspective": "Phối cảnh",
+      "project_instructions": "Hướng dẫn dự án",
       "recognize": "Nhận dạng chữ (OCR)",
       "resize": "Đổi kích thước",
       "rotate": "Xoay",
@@ -175,6 +176,7 @@
       "set_text": "Sửa văn bản",
       "set_visibility": "Hiện hoặc ẩn",
       "skew": "Nghiêng",
+      "source_language": "Ngôn ngữ nguồn",
       "translate": "Dịch văn bản",
       "update_layer": "Sửa lớp",
       "update_style": "Cập nhật kiểu chữ",
@@ -185,17 +187,28 @@
   "inference": {
     "entireProject": "Toàn bộ dự án",
     "entireProjectDescription": "Xử lý tất cả các trang trong dự án.",
+    "fromPage": "Từ trang",
+    "fromThisPage": "Từ trang này",
+    "fromThisPageDescription": "Xử lý từ trang {{page}} đến trang {{total}}.",
     "model": "Mô hình",
     "noModel": "Không có mô hình",
     "notSet": "Chưa đặt",
     "output": "Đầu ra",
+    "pageRange": "Khoảng trang…",
+    "pageRangeChosen": "Từ trang {{from}} đến {{to}}",
+    "pageRangeDescription": "Chọn các trang cần xử lý.",
     "pipelineStages": "Các bước xử lý",
+    "projectInstructions": "Hướng dẫn dự án",
+    "projectInstructionsDescription": "Chỉ cho dự án này, như cách viết một cái tên hoặc giọng điệu. Được thêm sau hướng dẫn bổ sung toàn cục trong Cài đặt.",
     "providerDefault": "Mặc định của nhà cung cấp",
     "run": "Chạy",
+    "runOnPages": "Chạy trên các trang",
+    "runOnPagesDescription": "Dự án này có {{total}} trang. Cả hai đầu đều được bao gồm.",
     "runProcessing": "Bắt đầu xử lý",
     "scope": "Phạm vi",
     "scopeShort": {
-      "project": "Dự án",
+      "pages": "Trang {{from}}–{{to}}",
+      "project": "Tất cả các trang",
       "selected-pages": "Trang đã chọn"
     },
     "selectPagesFirst": "Hãy chọn trang trước",
@@ -204,13 +217,19 @@
     "selectedCount_other": "Đã chọn {{count}} trang",
     "selectedPages": "Trang đã chọn",
     "selector": "Cài đặt xử lý",
+    "set": "Đã đặt",
     "shortcuts": "Tùy chọn xử lý",
+    "sourceLanguage": "Ngôn ngữ nguồn",
+    "sourceLanguageAuto": "Tự động",
+    "sourceLanguageAutoDescription": "Bộ nhận dạng quyết định; trình dịch có thể đoán.",
+    "sourceLanguageDescription": "Dự án này được viết bằng ngôn ngữ này.",
     "stageCount": "{{count}} bước",
     "stageCount_one": "{{count}} bước",
     "stageCount_other": "{{count}} bước",
     "stages": "Các bước",
     "stop": "Dừng",
-    "stopProcessing": "Dừng xử lý"
+    "stopProcessing": "Dừng xử lý",
+    "toPage": "Đến trang"
   },
   "inspector": {
     "alignBottom": "Căn dưới",
@@ -534,7 +553,7 @@
           "title": "Phục hồi nền"
         },
         "recognize": {
-          "description": "Đọc văn bản gốc trong các vùng đã phát hiện.",
+          "description": "Đọc văn bản nguồn trong các vùng đã phát hiện. Hayai OCR đọc tiếng Nhật, Trung, Hàn và Anh (mặc định); Manga OCR AR và Baberu OCR chỉ đọc tiếng Nhật.",
           "title": "Nhận dạng chữ"
         },
         "translate": {
@@ -546,7 +565,7 @@
       "title": "Quy trình xử lý",
       "translator": {
         "instructions": "Chỉ dẫn bổ sung",
-        "instructionsDescription": "Bạn có thể ghi cách viết tên riêng, giọng văn hoặc yêu cầu khác bằng bất kỳ ngôn ngữ nào. Koharu sẽ giữ nguyên lời bạn viết và thêm vào sau chỉ dẫn hệ thống.",
+        "instructionsDescription": "Tùy chọn, bằng bất kỳ ngôn ngữ và hình thức nào, như cách viết tên hoặc giọng điệu. Áp dụng cho mọi dự án; hướng dẫn riêng của dự án được thêm sau.",
         "reasoning": "Suy luận",
         "reasoningDescription": "Cho phép mô hình suy luận khi dịch.",
         "targetLanguageDescription": "Chọn ngôn ngữ cho bản dịch.",
