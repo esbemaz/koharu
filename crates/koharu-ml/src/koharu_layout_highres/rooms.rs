@@ -165,6 +165,17 @@ impl Split {
 
     /// One room for each group, as [`rooms`] gives them for `reach`.
     pub fn rooms(&self, reach: f64) -> Vec<BezPath> {
+        if self.flood.is_none() {
+            // One text gets the balloon, less any small lobe past a waist
+            // that holds no text: a bump on the outline would otherwise
+            // stretch the room, and the text with it, off the balloon's
+            // middle.
+            return self
+                .groups
+                .iter()
+                .map(|boxes| trim_lobes(&self.outline, boxes))
+                .collect();
+        }
         let Some(Flood {
             origin,
             cell,
@@ -175,7 +186,7 @@ impl Split {
             straddles,
         }) = &self.flood
         else {
-            return vec![self.outline.clone(); self.groups.len()];
+            unreachable!("a flood or one group")
         };
         let (outline, groups) = (&self.outline, &self.groups);
         let (origin, cell, width, height) = (*origin, *cell, *width, *height);
@@ -490,6 +501,82 @@ fn outside(
     image
 }
 
+/// The most of a balloon a lobe past a waist may be and still be trimmed
+/// from one text's room: a quarter, so a balloon of two near-equal lobes
+/// keeps both for its one text.
+const LOBE: f64 = 0.25;
+
+/// `outline` with each small lobe past a waist cut away, when the lobe holds
+/// none of `boxes`: the chord between the waist's notches becomes the room's
+/// edge there, as it parts conjoined balloons. A lobe holding text, or a
+/// large share of the balloon, stays.
+fn trim_lobes(outline: &BezPath, boxes: &[Rect]) -> BezPath {
+    let mut polygon: Vec<Point> = Vec::new();
+    kurbo::flatten(outline, 0.25, |element| {
+        if let PathEl::MoveTo(point) | PathEl::LineTo(point) = element {
+            polygon.push(point);
+        }
+    });
+    if polygon.len() < 3 {
+        return outline.clone();
+    }
+    // Where the text is, sampled as `straddles` samples it.
+    let text: Vec<Point> = boxes
+        .iter()
+        .flat_map(|rect| {
+            (0..12).flat_map(move |gx| {
+                (0..12).map(move |gy| {
+                    Point::new(
+                        rect.x0 + rect.width() * (f64::from(gx) + 0.5) / 12.0,
+                        rect.y0 + rect.height() * (f64::from(gy) + 0.5) / 12.0,
+                    )
+                })
+            })
+        })
+        .collect();
+    for _ in 0..4 {
+        let whole = closed(&polygon);
+        let area = whole.area().abs();
+        let notches = notches(&polygon, NOTCH * area.sqrt());
+        let cut = notches.iter().enumerate().find_map(|(index, &start)| {
+            notches[index + 1..].iter().find_map(|&end| {
+                let side = closed(&polygon[start..=end]);
+                let share = side.area().abs() / area;
+                let (lobe, kept) = if share <= LOBE {
+                    (
+                        side,
+                        closed(&[&polygon[end..], &polygon[..=start]].concat()),
+                    )
+                } else if share >= 1.0 - LOBE {
+                    (
+                        closed(&[&polygon[end..], &polygon[..=start]].concat()),
+                        side,
+                    )
+                } else {
+                    return None;
+                };
+                let (from, to) = (polygon[start], polygon[end]);
+                let steps = from.distance(to).ceil();
+                let inside = (1..steps as usize)
+                    .all(|step| whole.contains(from.lerp(to, step as f64 / steps)));
+                let held = text.iter().filter(|point| lobe.contains(**point)).count();
+                (inside && held as f64 <= (1.0 - SIDE) * text.len() as f64).then_some(kept)
+            })
+        });
+        let Some(kept) = cut else { break };
+        polygon.clear();
+        kurbo::flatten(&kept, 0.25, |element| {
+            if let PathEl::MoveTo(point) | PathEl::LineTo(point) = element {
+                polygon.push(point);
+            }
+        });
+        if polygon.len() < 3 {
+            break;
+        }
+    }
+    closed(&polygon)
+}
+
 /// The chord inside `polygon`, in local pixels, between two of its notches
 /// that parts the texts whose seed pixels `held` lists: the notches'
 /// indices, whether each text lies between them, and the pixels between
@@ -717,6 +804,43 @@ mod tests {
 
         let lower = Point::new(134.0, 99.0);
         assert!(found[1].contains(lower) && !found[0].contains(lower));
+    }
+
+    #[test]
+    fn one_texts_room_leaves_a_small_empty_lobe() {
+        // A large balloon with a small lobe on top, its one text in the
+        // large part: the room is the large part, so the text centres in
+        // it, not in the whole outline.
+        let outline = ellipses(
+            Point::new(100.0, 130.0),
+            &[
+                (Point::new(100.0, 140.0), Vec2::new(90.0, 70.0)),
+                (Point::new(100.0, 55.0), Vec2::new(28.0, 30.0)),
+            ],
+        );
+        let found = rooms(&outline, &[vec![Rect::new(50.0, 100.0, 150.0, 180.0)]], 0.0);
+        let room = found[0].bounding_box();
+        assert!(room.y0 > 60.0, "{room:?}");
+        assert!(found[0].contains(Point::new(100.0, 140.0)));
+    }
+
+    #[test]
+    fn one_texts_room_keeps_a_lobe_holding_text() {
+        // The same balloon, its text reaching into the lobe: nothing is
+        // trimmed.
+        let outline = ellipses(
+            Point::new(100.0, 130.0),
+            &[
+                (Point::new(100.0, 140.0), Vec2::new(90.0, 70.0)),
+                (Point::new(100.0, 55.0), Vec2::new(28.0, 30.0)),
+            ],
+        );
+        let found = rooms(&outline, &[vec![Rect::new(80.0, 35.0, 120.0, 180.0)]], 0.0);
+        assert!(
+            found[0].bounding_box().y0 < 35.0,
+            "{:?}",
+            found[0].bounding_box()
+        );
     }
 
     #[test]
